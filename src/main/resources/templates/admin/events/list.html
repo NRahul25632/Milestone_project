@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Events — Admin CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNavbar">
+  <div style="display:flex;align-items:center;gap:1rem">
+    <button class="navbar-toggle" id="sidebarToggle" style="display:flex">☰</button>
+    <a class="navbar-brand" th:href="@{/}" id="navBrand">
+      <div class="brand-icon">🎓</div>
+      <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+    </a>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.5rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">👤 admin</span>
+    <form th:action="@{/admin/logout}" method="post" style="display:inline">
+      <button type="submit" class="btn btn-danger btn-sm" id="logoutBtn">🚪 Logout</button>
+    </form>
+  </div>
+</nav>
+
+<div class="main-wrapper">
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-section-title">Navigation</div>
+      <a th:href="@{/admin/dashboard}" class="sidebar-link" id="sidebarDash">
+        <span class="sidebar-icon">📊</span> Dashboard
+      </a>
+      <a th:href="@{/admin/events}" class="sidebar-link active" id="sidebarEvents">
+        <span class="sidebar-icon">📅</span> Manage Events
+      </a>
+      <a th:href="@{/admin/events/new}" class="sidebar-link" id="sidebarNewEvent">
+        <span class="sidebar-icon">➕</span> Create Event
+      </a>
+      <a th:href="@{/admin/registrations}" class="sidebar-link" id="sidebarRegs">
+        <span class="sidebar-icon">👥</span> Registrations
+      </a>
+      <div class="sidebar-section-title">Student Portal</div>
+      <a th:href="@{/}" class="sidebar-link" id="sidebarPort">
+        <span class="sidebar-icon">🏠</span> Student Home
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-content">
+
+      <!-- Flash -->
+      <div th:if="${successMessage}" class="alert alert-success" data-auto-dismiss="4000">
+        <span>✅</span> <strong th:text="${successMessage}"></strong>
+      </div>
+
+      <div class="flex-between mb-3">
+        <div>
+          <h1 style="font-size:1.5rem;font-weight:800">📅 Manage Events</h1>
+          <p style="color:var(--text-secondary);font-size:0.875rem"
+             th:text="${#lists.size(events)} + ' events total'">Events</p>
+        </div>
+        <a th:href="@{/admin/events/new}" class="btn btn-primary" id="createEventBtn">
+          ➕ Create Event
+        </a>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <form th:action="@{/admin/events}" method="get" id="adminFilterForm">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label class="form-label" for="adminTitleSearch">Search</label>
+              <input type="text" id="adminTitleSearch" name="title" class="form-control"
+                     placeholder="🔍 Search events..." th:value="${searchTitle}"/>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label" for="adminDeptSearch">Department</label>
+              <select id="adminDeptSearch" name="department" class="form-control">
+                <option value="">All</option>
+                <option th:each="dept : ${departments}"
+                        th:value="${dept}" th:text="${dept}"
+                        th:selected="${dept == searchDept}">Dept</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label" for="adminTypeSearch">Type</label>
+              <select id="adminTypeSearch" name="eventType" class="form-control">
+                <option value="">All</option>
+                <option th:each="type : ${eventTypes}"
+                        th:value="${type.name()}" th:text="${type.displayName}"
+                        th:selected="${type.name() == searchType}">Type</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label" for="adminStartDate">From</label>
+              <input type="date" id="adminStartDate" name="startDate" class="form-control"
+                     th:value="${searchStart}"/>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label" for="adminEndDate">To</label>
+              <input type="date" id="adminEndDate" name="endDate" class="form-control"
+                     th:value="${searchEnd}"/>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" id="adminFilterBtn"
+                      style="width:100%;padding:0.75rem 1rem">🔍</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Events Table -->
+      <div class="table-container" id="eventsTable">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Event</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Department</th>
+              <th>Seats</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="event,iter : ${events}" th:id="'tableRow-' + ${event.id}">
+              <td style="color:var(--text-muted);width:40px" th:text="${iter.index + 1}">1</td>
+              <td>
+                <div style="font-weight:600;color:var(--text-primary);font-size:0.875rem"
+                     th:text="${#strings.abbreviate(event.title, 40)}">Title</div>
+                <div style="font-size:0.75rem;color:var(--text-muted)"
+                     th:text="'📍 ' + ${event.location}">Location</div>
+              </td>
+              <td>
+                <span class="event-type-badge"
+                      th:classappend="'badge-' + ${event.eventType.name().toLowerCase()}"
+                      th:text="${event.eventType.displayName}">Type</span>
+              </td>
+              <td>
+                <span style="font-size:0.8rem"
+                      th:text="${#temporals.format(event.eventDate,'MMM dd, yyyy')}">Date</span>
+              </td>
+              <td style="font-size:0.8rem" th:text="${event.department}">Dept</td>
+              <td>
+                <div style="font-size:0.8rem;font-weight:600"
+                     th:text="${event.registrationCount + '/' + event.maxCapacity}">0/0</div>
+                <div class="capacity-bar" style="margin-top:4px;height:3px">
+                  <div class="capacity-fill" style="width:0"
+                       th:attr="data-pct=${event.maxCapacity > 0 ? (event.registrationCount * 100 / event.maxCapacity) : 0}">
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span th:if="${event.full}" class="badge badge-full">🔴 Full</span>
+                <span th:if="${!event.full and event.availableSeats <= 10}"
+                      class="badge badge-limited">⚠️ Limited</span>
+                <span th:if="${!event.full and event.availableSeats > 10}"
+                      class="badge badge-open">✅ Open</span>
+              </td>
+              <td>
+                <div style="display:flex;gap:0.4rem;flex-wrap:nowrap">
+                  <a th:href="@{/events/{id}(id=${event.id})}"
+                     class="btn btn-secondary btn-sm"
+                     target="_blank"
+                     th:id="'viewPublicBtn-' + ${event.id}"
+                     data-tooltip="View public page">👁</a>
+                  <a th:href="@{/admin/events/{id}/registrations(id=${event.id})}"
+                     class="btn btn-success btn-sm"
+                     th:id="'regsBtn-' + ${event.id}"
+                     data-tooltip="View registrations">👥</a>
+                  <a th:href="@{/admin/events/{id}/edit(id=${event.id})}"
+                     class="btn btn-warning btn-sm"
+                     th:id="'editBtn-' + ${event.id}"
+                     data-tooltip="Edit">✏️</a>
+                  <form th:action="@{/admin/events/{id}/delete(id=${event.id})}" method="post"
+                        style="display:inline" th:id="'deleteForm-' + ${event.id}">
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            th:id="'deleteBtn-' + ${event.id}"
+                            data-confirm="Are you sure you want to delete this event? All registrations will also be deleted."
+                            th:data-confirm="'Delete event: ' + ${event.title} + '? This will also delete all registrations.'">
+                      🗑
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(events)}">
+              <td colspan="8" style="text-align:center;padding:3rem;color:var(--text-muted)">
+                No events found.
+                <a th:href="@{/admin/events/new}" style="color:var(--accent-primary)">
+                  Create your first event →
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNavbar">
+  <div style="display:flex;align-items:center;gap:1rem">
+    <button class="navbar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"
+            style="display:flex">☰</button>
+    <a class="navbar-brand" th:href="@{/}" id="navBrand">
+      <div class="brand-icon">🎓</div>
+      <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+    </a>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.5rem">
+    <span style="color:var(--text-muted);font-size:0.8rem">👤 admin</span>
+    <form th:action="@{/admin/logout}" method="post" style="display:inline">
+      <button type="submit" class="btn btn-danger btn-sm" id="logoutBtn">🚪 Logout</button>
+    </form>
+  </div>
+</nav>
+
+<div class="main-wrapper">
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-section-title">Navigation</div>
+      <a th:href="@{/admin/dashboard}" class="sidebar-link active" id="sidebarDash">
+        <span class="sidebar-icon">📊</span> Dashboard
+      </a>
+      <a th:href="@{/admin/events}" class="sidebar-link" id="sidebarEvents">
+        <span class="sidebar-icon">📅</span> Manage Events
+      </a>
+      <a th:href="@{/admin/events/new}" class="sidebar-link" id="sidebarNewEvent">
+        <span class="sidebar-icon">➕</span> Create Event
+      </a>
+      <a th:href="@{/admin/registrations}" class="sidebar-link" id="sidebarRegs">
+        <span class="sidebar-icon">👥</span> Registrations
+      </a>
+      <div class="sidebar-section-title">Student Portal</div>
+      <a th:href="@{/}" class="sidebar-link" id="sidebarStudentPortal">
+        <span class="sidebar-icon">🏠</span> Student Home
+      </a>
+      <a th:href="@{/events}" class="sidebar-link" id="sidebarBrowse">
+        <span class="sidebar-icon">🔍</span> Browse Events
+      </a>
+      <div class="sidebar-section-title">Tools</div>
+      <a th:href="@{/h2-console}" target="_blank" class="sidebar-link" id="sidebarH2">
+        <span class="sidebar-icon">🗄️</span> H2 Console
+      </a>
+      <a th:href="@{/api/stats}" target="_blank" class="sidebar-link" id="sidebarApi">
+        <span class="sidebar-icon">📡</span> REST API Stats
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-content">
+
+      <!-- Flash messages -->
+      <div th:if="${successMessage}" class="alert alert-success" data-auto-dismiss="4000">
+        <span>✅</span> <strong th:text="${successMessage}"></strong>
+      </div>
+
+      <!-- Page title -->
+      <div class="flex-between mb-4">
+        <div>
+          <h1 style="font-size:1.75rem;font-weight:800;background:var(--gradient-hero);
+                    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">
+            📊 Admin Dashboard
+          </h1>
+          <p style="color:var(--text-secondary);font-size:0.875rem">Welcome back, Admin! Here's your campus overview.</p>
+        </div>
+        <a th:href="@{/admin/events/new}" class="btn btn-primary" id="dashCreateBtn">
+          ➕ Create Event
+        </a>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(99,102,241,0.15)">📅</div>
+          <div class="stat-info">
+            <div class="stat-value" data-count="${totalEvents}" th:attr="data-count=${totalEvents}"
+                 th:text="${totalEvents}">0</div>
+            <div class="stat-label">Total Events</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,0.15)">🚀</div>
+          <div class="stat-info">
+            <div class="stat-value" data-count="${upcomingEvents}" th:attr="data-count=${upcomingEvents}"
+                 th:text="${upcomingEvents}">0</div>
+            <div class="stat-label">Upcoming Events</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(236,72,153,0.15)">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" data-count="${totalRegistrations}" th:attr="data-count=${totalRegistrations}"
+                 th:text="${totalRegistrations}">0</div>
+            <div class="stat-label">Total Registrations</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(6,182,212,0.15)">🏷️</div>
+          <div class="stat-info">
+            <div class="stat-value" th:text="${#maps.size(eventTypeStats)}">0</div>
+            <div class="stat-label">Event Categories</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+
+        <!-- Event Type Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:1rem;font-weight:700">📊 Events by Type</h2>
+          </div>
+          <div class="card-body">
+            <div th:if="${#maps.isEmpty(eventTypeStats)}"
+                 style="text-align:center;color:var(--text-muted);padding:2rem;font-size:0.875rem">
+              No data yet
+            </div>
+            <div class="progress-list" th:unless="${#maps.isEmpty(eventTypeStats)}"
+                 id="eventTypeChart">
+              <div th:each="entry : ${eventTypeStats}" class="progress-item"
+                   th:id="'typeRow-' + ${entry.key}">
+                <div class="progress-header">
+                  <span class="p-label" th:text="${entry.key}">Type</span>
+                  <span class="p-value" th:text="${entry.value} + ' events'">0</span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" style="width:0"
+                       th:attr="data-pct=${entry.value * 100 / totalEvents}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Events by Registrations -->
+        <div class="card">
+          <div class="card-header">
+            <h2 style="font-size:1rem;font-weight:700">🏆 Top Events by Registrations</h2>
+          </div>
+          <div class="card-body">
+            <div th:if="${#maps.isEmpty(registrationsPerEvent)}"
+                 style="text-align:center;color:var(--text-muted);padding:2rem;font-size:0.875rem">
+              No registrations yet
+            </div>
+            <div class="progress-list" th:unless="${#maps.isEmpty(registrationsPerEvent)}"
+                 id="topEventsChart">
+              <div th:each="entry : ${registrationsPerEvent}" class="progress-item">
+                <div class="progress-header">
+                  <span class="p-label" th:text="${#strings.abbreviate(entry.key, 28)}">Event</span>
+                  <span class="p-value" th:text="${entry.value}">0</span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" style="width:0"
+                       th:attr="data-pct=${totalRegistrations > 0 ? (entry.value * 100 / totalRegistrations) : 0}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Registrations by Department -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header flex-between">
+          <h2 style="font-size:1rem;font-weight:700">🏛️ Registrations by Student Department</h2>
+          <a th:href="@{/admin/registrations}" class="btn btn-secondary btn-sm" id="viewAllRegsBtn">
+            View All →
+          </a>
+        </div>
+        <div class="card-body">
+          <div th:if="${#maps.isEmpty(registrationsPerDept)}"
+               style="text-align:center;color:var(--text-muted);padding:2rem;font-size:0.875rem">
+            No registrations yet
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.75rem"
+               th:unless="${#maps.isEmpty(registrationsPerDept)}" id="deptStatsGrid">
+            <div th:each="entry : ${registrationsPerDept}"
+                 style="background:rgba(99,102,241,0.06);border:1px solid var(--border);border-radius:10px;padding:0.875rem">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent-primary)"
+                   th:text="${entry.value}">0</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary)"
+                   th:text="${entry.key}">Dept</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Events -->
+      <div class="card">
+        <div class="card-header flex-between">
+          <h2 style="font-size:1rem;font-weight:700">📋 Recent Events</h2>
+          <a th:href="@{/admin/events}" class="btn btn-secondary btn-sm" id="manageAllBtn">
+            Manage All →
+          </a>
+        </div>
+        <div class="table-container" style="border:none">
+          <table class="data-table" id="recentEventsTable">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Dept</th>
+                <th>Registrations</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="event : ${recentEvents}" th:id="'dashRow-' + ${event.id}">
+                <td th:text="${#strings.abbreviate(event.title, 35)}">Title</td>
+                <td>
+                  <span class="event-type-badge"
+                        th:classappend="'badge-' + ${event.eventType.name().toLowerCase()}"
+                        th:text="${event.eventType.displayName}">Type</span>
+                </td>
+                <td th:text="${#temporals.format(event.eventDate,'MMM dd, yyyy')}">Date</td>
+                <td th:text="${event.department}">Dept</td>
+                <td>
+                  <span th:text="${event.registrationCount + '/' + event.maxCapacity}"
+                        style="font-weight:600;color:var(--accent-primary)">0/0</span>
+                </td>
+                <td>
+                  <div style="display:flex;gap:0.5rem">
+                    <a th:href="@{/admin/events/{id}/edit(id=${event.id})}"
+                       class="btn btn-warning btn-sm"
+                       th:id="'dashEditBtn-' + ${event.id}">✏️</a>
+                    <a th:href="@{/admin/events/{id}/registrations(id=${event.id})}"
+                       class="btn btn-secondary btn-sm"
+                       th:id="'dashRegsBtn-' + ${event.id}">👥</a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(recentEvents)}">
+                <td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem">
+                  No events yet. <a th:href="@{/admin/events/new}">Create your first event →</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

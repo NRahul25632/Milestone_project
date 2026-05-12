@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Smart Campus Event Management System — Browse, register, and manage campus events."/>
+  <title>CampusEvents — Smart Campus Event Management</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}" id="navBrand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+  <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <ul class="navbar-nav" id="navMenu">
+    <li class="nav-item"><a class="nav-link active" th:href="@{/}" id="navHome">🏠 Home</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/events}" id="navEvents">📅 Events</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/events/search}" id="navSearch">🔍 Search</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/my-events}" id="navMyEvents">📋 My Events</a></li>
+    <li class="nav-item"><a class="nav-link btn-nav" th:href="@{/admin/login}" id="navAdmin">🔐 Admin</a></li>
+  </ul>
+</nav>
+
+<div class="main-wrapper">
+
+  <!-- ══════════════ HERO ══════════════ -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="hero-grid">
+
+        <div class="hero-content">
+          <div class="hero-badge" id="heroBadge">
+            <span>🌟</span> Welcome to Smart Campus Events
+          </div>
+
+          <h1 class="hero-title">
+            Discover &amp; Join<br/>
+            <span class="gradient-text">Amazing Campus</span><br/>
+            Events Near You
+          </h1>
+
+          <p class="hero-subtitle">
+            Your one-stop portal to explore workshops, seminars, hackathons,
+            cultural events, and much more. Register in seconds and never
+            miss what's happening on campus.
+          </p>
+
+          <div class="hero-actions">
+            <a th:href="@{/events}" class="btn btn-primary btn-lg" id="heroBrowseBtn">
+              📅 Browse Events
+            </a>
+            <a th:href="@{/my-events}" class="btn btn-secondary btn-lg" id="heroMyEventsBtn">
+              📋 My Registrations
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat-card">
+              <div class="stat-num"
+                   data-count="${totalEvents}"
+                   th:attr="data-count=${totalEvents}"
+                   th:text="${totalEvents}">0</div>
+              <div class="stat-label">Upcoming Events</div>
+            </div>
+            <div class="hero-stat-card">
+              <div class="stat-num"
+                   data-count="${totalRegistrations}"
+                   th:attr="data-count=${totalRegistrations}"
+                   th:text="${totalRegistrations}">0</div>
+              <div class="stat-label">Registrations</div>
+            </div>
+            <div class="hero-stat-card">
+              <div class="stat-num">8+</div>
+              <div class="stat-label">Event Types</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual -->
+        <div class="hero-visual">
+          <div class="hero-illustration" id="heroIllustration">
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700">
+              🔥 Trending Events
+            </div>
+
+            <div th:each="event,iter : ${featuredEvents}" th:if="${iter.index < 3}">
+              <div class="event-preview-card" th:id="'previewCard-' + ${event.id}">
+                <div class="event-preview-icon"
+                     th:classappend="${event.eventType.name().toLowerCase()}">
+                  <span th:switch="${event.eventType.name()}">
+                    <span th:case="'HACKATHON'">💻</span>
+                    <span th:case="'SEMINAR'">🎤</span>
+                    <span th:case="'WORKSHOP'">🛠️</span>
+                    <span th:case="'CONFERENCE'">🏛️</span>
+                    <span th:case="'CULTURAL'">🎭</span>
+                    <span th:case="'SPORTS'">⚽</span>
+                    <span th:case="'WEBINAR'">🌐</span>
+                    <span th:case="*">📚</span>
+                  </span>
+                </div>
+                <div class="event-preview-info">
+                  <h4 th:text="${#strings.abbreviate(event.title, 35)}">Event Title</h4>
+                  <p th:text="${event.department + ' • ' + #temporals.format(event.eventDate,'MMM dd, yyyy')}">Dept • Date</p>
+                </div>
+              </div>
+            </div>
+
+            <a th:href="@{/events}"
+               class="btn btn-secondary btn-full"
+               style="margin-top:0.5rem"
+               id="heroViewAllBtn">
+              View All Events →
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ FEATURED EVENTS ══════════════ -->
+  <section class="section" id="featuredEventsSection">
+    <div class="container">
+      <div class="flex-between mb-4">
+        <div>
+          <h2 class="section-title">🔥 Featured Events</h2>
+          <p class="section-subtitle">Don't miss these upcoming highlights on campus</p>
+        </div>
+        <a th:href="@{/events}" class="btn btn-secondary" id="viewAllEventsBtn">View All →</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(featuredEvents)}" class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No upcoming events</h3>
+        <p>Check back soon for new events!</p>
+      </div>
+
+      <div class="events-grid" th:unless="${#lists.isEmpty(featuredEvents)}">
+        <div th:each="event,iter : ${featuredEvents}"
+             class="event-card animate-fadeIn"
+             th:style="'animation-delay:' + ${iter.index * 0.08} + 's'"
+             th:data-event-wrap="true"
+             th:id="'eventCard-' + ${event.id}">
+
+          <!-- Banner -->
+          <div class="event-card-banner"
+               th:classappend="'theme-' + ${event.eventType.name().toLowerCase()}">
+            <span class="banner-icon" th:switch="${event.eventType.name()}">
+              <span th:case="'HACKATHON'">💻</span>
+              <span th:case="'SEMINAR'">🎤</span>
+              <span th:case="'WORKSHOP'">🛠️</span>
+              <span th:case="'CONFERENCE'">🏛️</span>
+              <span th:case="'CULTURAL'">🎭</span>
+              <span th:case="'SPORTS'">⚽</span>
+              <span th:case="'WEBINAR'">🌐</span>
+              <span th:case="*">📚</span>
+            </span>
+          </div>
+
+          <div class="event-card-body">
+            <!-- Type badge -->
+            <span class="event-type-badge"
+                  th:classappend="'badge-' + ${event.eventType.name().toLowerCase()}"
+                  th:text="${event.eventType.displayName}">Type</span>
+
+            <h3 class="event-card-title"
+                th:text="${event.title}">Event Title</h3>
+
+            <div class="event-meta">
+              <div class="event-meta-item">
+                <span class="meta-icon">📅</span>
+                <span th:text="${#temporals.format(event.eventDate, 'EEEE, MMM dd, yyyy')}">Date</span>
+              </div>
+              <div class="event-meta-item">
+                <span class="meta-icon">🕐</span>
+                <span th:text="${event.startTime + ' – ' + event.endTime}">Time</span>
+              </div>
+              <div class="event-meta-item">
+                <span class="meta-icon">📍</span>
+                <span th:text="${event.location}">Location</span>
+              </div>
+              <div class="event-meta-item">
+                <span class="meta-icon">🏛️</span>
+                <span th:text="${event.department}">Department</span>
+              </div>
+            </div>
+
+            <!-- Capacity -->
+            <div style="margin-bottom:0.75rem;">
+              <div class="flex-between" style="font-size:0.75rem;margin-bottom:0.3rem;">
+                <span class="text-muted">Capacity</span>
+                <span th:text="${event.registrationCount + '/' + event.maxCapacity}"
+                      style="color:var(--text-secondary);font-weight:600">0/100</span>
+              </div>
+              <div class="capacity-bar">
+                <div class="capacity-fill"
+                     style="width:0"
+                     th:attr="data-pct=${event.maxCapacity > 0 ? (event.registrationCount * 100 / event.maxCapacity) : 0}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="event-card-footer">
+            <span th:if="${event.full}"       class="badge badge-full">🔴 Full</span>
+            <span th:if="${!event.full and event.availableSeats <= 10 and event.availableSeats > 0}"
+                  class="badge badge-limited"
+                  th:text="'⚠️ ' + ${event.availableSeats} + ' seats left'">Limited</span>
+            <span th:if="${!event.full and event.availableSeats > 10}"
+                  class="badge badge-open"
+                  th:text="'✅ ' + ${event.availableSeats} + ' seats'">Open</span>
+
+            <a th:href="@{/events/{id}(id=${event.id})}"
+               class="btn btn-primary btn-sm"
+               th:id="'detailBtn-' + ${event.id}">
+              View Details →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Browse more -->
+      <div class="text-center mt-3">
+        <a th:href="@{/events}" class="btn btn-secondary btn-lg" id="browseMoreBtn">
+          📅 Browse All Events
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ HOW IT WORKS ══════════════ -->
+  <section class="section" style="background:rgba(99,102,241,0.03);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="container">
+      <h2 class="section-title text-center">How It Works</h2>
+      <p class="section-subtitle text-center">Register for campus events in 3 easy steps</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;max-width:900px;margin:0 auto;">
+        <div class="card animate-fadeIn animate-delay-1" style="padding:2rem;text-align:center;">
+          <div style="font-size:3rem;margin-bottom:1rem">🔍</div>
+          <h3 style="margin-bottom:0.5rem;font-size:1.1rem">Browse Events</h3>
+          <p style="color:var(--text-secondary);font-size:0.875rem">Search and filter events by type, department, or date to find what interests you.</p>
+        </div>
+        <div class="card animate-fadeIn animate-delay-2" style="padding:2rem;text-align:center;">
+          <div style="font-size:3rem;margin-bottom:1rem">📝</div>
+          <h3 style="margin-bottom:0.5rem;font-size:1.1rem">Register Instantly</h3>
+          <p style="color:var(--text-secondary);font-size:0.875rem">Fill in a simple form with your student details and secure your spot in seconds.</p>
+        </div>
+        <div class="card animate-fadeIn animate-delay-3" style="padding:2rem;text-align:center;">
+          <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+          <h3 style="margin-bottom:0.5rem;font-size:1.1rem">Attend &amp; Enjoy</h3>
+          <p style="color:var(--text-secondary);font-size:0.875rem">Track your registered events, get details, and show up on the day!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end main-wrapper -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 <strong>CampusEvents</strong> — Smart Campus Event Management System</p>
+    <p style="margin-top:0.5rem;font-size:0.78rem">
+      Built with ❤️ using
+      <a href="https://spring.io/projects/spring-boot" target="_blank">Spring Boot</a> +
+      <a href="https://www.thymeleaf.org/" target="_blank">Thymeleaf</a>
+    </p>
+  </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background:
+        radial-gradient(ellipse 80% 60% at 30% 40%, rgba(99,102,241,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(139,92,246,0.12) 0%, transparent 60%),
+        var(--bg-primary);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 40px rgba(99,102,241,0.15);
+      animation: fadeInUp 0.5s ease;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-logo .logo-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      margin: 0 auto 1rem;
+      box-shadow: 0 0 40px rgba(99,102,241,0.4);
+    }
+    .login-logo h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .login-logo p  { color: var(--text-muted); font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">
+      <div class="logo-icon">🔐</div>
+      <h1>Admin Portal</h1>
+      <p>Smart Campus Event Management</p>
+    </div>
+
+    <div th:if="${loginError}" class="alert alert-error" style="margin-bottom:1.5rem">
+      ⚠️ Invalid username or password. Please try again.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success" style="margin-bottom:1.5rem">
+      ✅ You have been logged out successfully.
+    </div>
+
+    <form th:action="@{/admin/login}" method="post" id="adminLoginForm">
+      <div class="form-group">
+        <label class="form-label" for="username">Username <span class="required">*</span></label>
+        <input type="text" id="username" name="username" class="form-control"
+               placeholder="Enter admin username"
+               value="admin"
+               autocomplete="username" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password <span class="required">*</span></label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="Enter admin password"
+               autocomplete="current-password" required/>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem">
+          Default: <code style="color:var(--accent-primary)">admin</code> / <code style="color:var(--accent-primary)">admin123</code>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginSubmitBtn"
+              style="margin-top:0.5rem">
+        🔐 Sign In to Admin
+      </button>
+    </form>
+
+    <hr class="divider"/>
+    <a th:href="@{/}" class="btn btn-secondary btn-full btn-sm" id="backToSiteBtn">
+      ← Back to Student Portal
+    </a>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

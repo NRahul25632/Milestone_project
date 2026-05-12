@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Events — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+</head>
+<body>
+
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}" id="navBrand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+  <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <ul class="navbar-nav" id="navMenu">
+    <li class="nav-item"><a class="nav-link" th:href="@{/}" id="navHome">🏠 Home</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/events}" id="navEvents">📅 Events</a></li>
+    <li class="nav-item"><a class="nav-link active" th:href="@{/my-events}" id="navMyEvents">📋 My Events</a></li>
+    <li class="nav-item"><a class="nav-link btn-nav" th:href="@{/admin/login}" id="navAdmin">🔐 Admin</a></li>
+  </ul>
+</nav>
+
+<div class="main-wrapper">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>📋 My Registered Events</h1>
+      <p>Look up your event registrations by email or student ID</p>
+    </div>
+  </div>
+
+  <div class="container section-sm">
+
+    <!-- Flash messages -->
+    <div th:if="${successMessage}" class="alert alert-success" data-auto-dismiss="5000">
+      <span>✅</span> <strong th:text="${successMessage}"></strong>
+    </div>
+
+    <!-- Lookup Form -->
+    <div class="card" style="padding:1.5rem;margin-bottom:2rem" id="lookupCard">
+      <h2 style="font-size:1rem;margin-bottom:1rem">🔍 Find Your Registrations</h2>
+      <form th:action="@{/my-events}" method="get" id="lookupForm"
+            style="display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:end">
+        <div class="form-group" style="margin:0">
+          <label class="form-label" for="lookupEmail">Email Address</label>
+          <input type="email" id="lookupEmail" name="email" class="form-control"
+                 placeholder="your.email@college.edu"
+                 th:value="${searchEmail}"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label" for="lookupStudentId">— OR Student ID —</label>
+          <input type="text" id="lookupStudentId" name="studentId" class="form-control"
+                 placeholder="e.g. CS2023001"
+                 th:value="${searchStudentId}"/>
+        </div>
+        <button type="submit" class="btn btn-primary" id="lookupBtn"
+                style="padding:0.75rem 1.5rem">🔍 Lookup</button>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div th:if="${registrations != null}">
+      <div th:if="${#lists.isEmpty(registrations)}" class="empty-state">
+        <div class="empty-icon">🔭</div>
+        <h3>No registrations found</h3>
+        <p>No events found for the provided email or student ID.</p>
+        <a th:href="@{/events}" class="btn btn-primary" id="browseEventsBtn">Browse Events →</a>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(registrations)}">
+        <div class="flex-between mb-3">
+          <h2 style="font-size:1.1rem" th:text="${#lists.size(registrations)} + ' Registration(s) Found'">Results</h2>
+        </div>
+
+        <div style="display:grid;gap:1rem">
+          <div th:each="reg : ${registrations}"
+               class="card animate-fadeIn"
+               style="padding:1.5rem"
+               th:id="'regCard-' + ${reg.id}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+              <div style="flex:1">
+                <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem"
+                    th:text="${reg.eventTitle}">Event Title</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.8rem;color:var(--text-secondary)">
+                  <div>📅 <span th:text="${reg.eventDate}">Date</span></div>
+                  <div>📍 <span th:text="${reg.eventLocation}">Location</span></div>
+                  <div>🆔 <span th:text="${reg.studentId}">ID</span></div>
+                  <div>👤 <span th:text="${reg.studentName}">Name</span></div>
+                </div>
+              </div>
+              
+              <!-- QR Code Ticket -->
+              <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.5rem; padding: 0.5rem; background: var(--bg-secondary); border-radius: 8px;">
+                <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=http://localhost:5555/register/ticket/' + ${reg.id}" 
+                     alt="Ticket QR Code" style="width: 100px; height: 100px; border-radius: 4px;"/>
+                <span style="font-size:0.7rem; color:var(--text-muted); font-weight:bold;">SCAN TICKET</span>
+                <span style="font-size:0.6rem; color:var(--text-secondary); word-break:break-all; text-align:center;" 
+                      th:text="'Ticket ID: #' + ${reg.id}">
+                </span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:flex-end">
+                <span class="badge badge-open">✅ Registered</span>
+                <a th:href="@{/events/{id}(id=${reg.eventId})}"
+                   class="btn btn-secondary btn-sm"
+                   th:id="'viewEventBtn-' + ${reg.id}">View Event</a>
+                <form th:action="@{/register/cancel/{id}(id=${reg.id})}" method="post">
+                  <input type="hidden" name="email" th:value="${searchEmail}"/>
+                  <button type="submit" class="btn btn-danger btn-sm"
+                          th:id="'cancelBtn-' + ${reg.id}"
+                          data-confirm="Are you sure you want to cancel this registration?"
+                          th:data-confirm="'Cancel registration for: ' + ${reg.eventTitle} + '?'">
+                    🗑 Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Default state (no search yet) -->
+    <div th:if="${registrations == null}" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>Look up your registrations</h3>
+      <p>Enter your email address or Student ID above to see your registered events.</p>
+      <a th:href="@{/events}" class="btn btn-primary" id="findEventsBtn">Browse Events →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 <strong>CampusEvents</strong></p>
+  </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

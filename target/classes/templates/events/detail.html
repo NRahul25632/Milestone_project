@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" th:content="'Register for ' + ${event.title} + ' — Campus Event Details'"/>
+  <title th:text="${event.title} + ' — CampusEvents'">Event Detail</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}" id="navBrand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+  <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <ul class="navbar-nav" id="navMenu">
+    <li class="nav-item"><a class="nav-link" th:href="@{/}" id="navHome">🏠 Home</a></li>
+    <li class="nav-item"><a class="nav-link active" th:href="@{/events}" id="navEvents">📅 Events</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/my-events}" id="navMyEvents">📋 My Events</a></li>
+    <li class="nav-item"><a class="nav-link btn-nav" th:href="@{/admin/login}" id="navAdmin">🔐 Admin</a></li>
+  </ul>
+</nav>
+
+<div class="main-wrapper">
+
+  <!-- Flash messages -->
+  <div th:if="${successMessage}" class="container" style="padding-top:1.5rem">
+    <div class="alert alert-success" data-auto-dismiss="5000">
+      <span>✅</span> <strong th:text="${successMessage}"></strong>
+      <button class="alert-close" style="margin-left:auto;background:none;border:none;cursor:pointer;color:inherit">✕</button>
+    </div>
+  </div>
+  <div th:if="${errorMessage}" class="container" style="padding-top:1.5rem">
+    <div class="alert alert-error" data-auto-dismiss="6000">
+      <span>⚠️</span> <strong th:text="${errorMessage}"></strong>
+      <button class="alert-close" style="margin-left:auto;background:none;border:none;cursor:pointer;color:inherit">✕</button>
+    </div>
+  </div>
+
+  <!-- Hero Banner -->
+  <div class="event-detail-hero"
+       th:classappend="'theme-' + ${event.eventType.name().toLowerCase()}"
+       style="padding:3rem 0;margin-bottom:0;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,15,30,0.3),rgba(10,15,30,0.85));z-index:0"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <a th:href="@{/events}" style="color:rgba(255,255,255,0.7);font-size:0.875rem;display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:1rem"
+         id="backToEvents">← Back to Events</a>
+      <div style="display:flex;align-items:flex-start;gap:1.5rem;flex-wrap:wrap">
+        <div style="font-size:4rem">
+          <span th:switch="${event.eventType.name()}">
+            <span th:case="'HACKATHON'">💻</span>
+            <span th:case="'SEMINAR'">🎤</span>
+            <span th:case="'WORKSHOP'">🛠️</span>
+            <span th:case="'CONFERENCE'">🏛️</span>
+            <span th:case="'CULTURAL'">🎭</span>
+            <span th:case="'SPORTS'">⚽</span>
+            <span th:case="'WEBINAR'">🌐</span>
+            <span th:case="*">📚</span>
+          </span>
+        </div>
+        <div style="flex:1">
+          <span class="event-type-badge"
+                th:classappend="'badge-' + ${event.eventType.name().toLowerCase()}"
+                th:text="${event.eventType.displayName}"
+                style="margin-bottom:0.75rem">Type</span>
+          <h1 style="font-size:clamp(1.5rem,4vw,2.5rem);font-weight:900;margin-bottom:0.5rem"
+              th:text="${event.title}">Event Title</h1>
+          <div style="display:flex;gap:1.5rem;flex-wrap:wrap;color:rgba(255,255,255,0.75);font-size:0.875rem">
+            <span>👤 <span th:text="${event.organizer}">Organizer</span></span>
+            <span>🏛️ <span th:text="${event.department}">Department</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start">
+
+      <!-- LEFT: Event Details -->
+      <div>
+        <!-- Info Cards -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem">
+          <div class="card" style="padding:1.25rem">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem">📅</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Date</div>
+            <div style="font-weight:700;font-size:0.95rem"
+                 th:text="${#temporals.format(event.eventDate,'EEEE, MMMM dd, yyyy')}">Date</div>
+          </div>
+          <div class="card" style="padding:1.25rem">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem">🕐</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Time</div>
+            <div style="font-weight:700;font-size:0.95rem"
+                 th:text="${event.startTime + ' – ' + event.endTime}">Time</div>
+          </div>
+          <div class="card" style="padding:1.25rem">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem">📍</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Location</div>
+            <div style="font-weight:700;font-size:0.95rem" th:text="${event.location}">Venue</div>
+          </div>
+          <div class="card" style="padding:1.25rem">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem">🎟️</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600">Seats</div>
+            <div style="font-weight:700;font-size:0.95rem"
+                 th:text="${event.registrationCount + ' / ' + event.maxCapacity + ' registered'}">0/0</div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card" style="padding:1.5rem;margin-bottom:1.5rem">
+          <h2 style="font-size:1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem">
+            📄 About This Event
+          </h2>
+          <p style="color:var(--text-secondary);line-height:1.8;white-space:pre-line"
+             th:text="${event.description}">Description</p>
+        </div>
+
+        <!-- Location Map -->
+        <div class="card" style="padding:1.5rem;margin-bottom:1.5rem">
+          <h2 style="font-size:1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem">
+            🗺️ Event Location
+          </h2>
+          <div id="eventMap" style="height: 300px; border-radius: 8px; z-index: 1;"></div>
+          <p id="mapStatus" style="font-size:0.875rem; color:var(--text-muted); margin-top:0.5rem; text-align:center;">Loading map...</p>
+        </div>
+
+        <!-- Capacity bar -->
+        <div class="card" style="padding:1.5rem">
+          <h2 style="font-size:1rem;margin-bottom:1rem">🎟️ Registration Status</h2>
+          <div class="flex-between" style="font-size:0.875rem;margin-bottom:0.5rem">
+            <span class="text-secondary"
+                  th:text="${event.registrationCount} + ' students registered'">0 registered</span>
+            <span style="font-weight:700;color:var(--accent-primary)"
+                  th:text="${event.availableSeats} + ' seats available'">0 available</span>
+          </div>
+          <div class="capacity-bar" style="height:8px">
+            <div class="capacity-fill" style="width:0"
+                 th:attr="data-pct=${event.maxCapacity > 0 ? (event.registrationCount * 100 / event.maxCapacity) : 0}">
+            </div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.5rem"
+               th:text="${event.maxCapacity} + ' total capacity'">capacity</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Registration CTA -->
+      <div style="position:sticky;top:calc(var(--navbar-h) + 1rem)">
+        <div class="card" style="padding:1.5rem" id="registrationCard">
+          <h2 style="font-size:1.1rem;margin-bottom:1.5rem;text-align:center">Register for Event</h2>
+
+          <!-- Full -->
+          <div th:if="${event.full}" class="alert alert-error" style="text-align:center">
+            🔴 This event is fully booked.<br/>
+            <small>No seats available at this time.</small>
+          </div>
+
+          <!-- Available -->
+          <div th:unless="${event.full}">
+            <div class="alert alert-success" style="margin-bottom:1.25rem">
+              ✅ <span th:text="${event.availableSeats} + ' seats available'">Available</span>
+            </div>
+            <a th:href="@{/register/{id}(id=${event.id})}"
+               class="btn btn-primary btn-full btn-lg"
+               id="registerNowBtn">
+              📝 Register Now
+            </a>
+          </div>
+
+          <hr class="divider"/>
+
+          <div style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.8rem;color:var(--text-secondary)">
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              🎟️ Max Capacity:
+              <strong style="color:var(--text-primary)" th:text="${event.maxCapacity}">0</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              👥 Registered:
+              <strong style="color:var(--text-primary)" th:text="${event.registrationCount}">0</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              🏛️ Dept:
+              <strong style="color:var(--text-primary)" th:text="${event.department}">Dept</strong>
+            </div>
+          </div>
+
+          <hr class="divider"/>
+          <a th:href="@{/my-events}" class="btn btn-secondary btn-full btn-sm" id="viewMyEventsBtn">
+            📋 View My Registrations
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 <strong>CampusEvents</strong></p>
+  </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script th:inline="javascript">
+  document.addEventListener('DOMContentLoaded', function() {
+    const locationStr = /*[[${event.location}]]*/ 'Campus';
+    const mapContainer = document.getElementById('eventMap');
+    const mapStatus = document.getElementById('mapStatus');
+    
+    if (mapContainer && locationStr) {
+      // Use OpenStreetMap Nominatim API to geocode the location string
+      const searchQuery = encodeURIComponent(locationStr);
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${searchQuery}&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+          if (data && data.length > 0) {
+            const lat = data[0].lat;
+            const lon = data[0].lon;
+            
+            // Initialize map
+            const map = L.map('eventMap').setView([lat, lon], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '© OpenStreetMap'
+            }).addTo(map);
+            
+            // Add marker
+            L.marker([lat, lon]).addTo(map)
+              .bindPopup(`<b>[[${event.title}]]</b><br>${locationStr}`)
+              .openPopup();
+              
+            mapStatus.style.display = 'none';
+          } else {
+            // Fallback if location not found
+            mapContainer.style.display = 'none';
+            mapStatus.textContent = 'Map location could not be determined for: ' + locationStr;
+          }
+        })
+        .catch(err => {
+          console.error("Geocoding error: ", err);
+          mapContainer.style.display = 'none';
+          mapStatus.textContent = 'Failed to load map.';
+        });
+    }
+  });
+</script>
+</body>
+</html>

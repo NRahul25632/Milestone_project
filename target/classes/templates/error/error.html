@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Error — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+  <style>
+    .error-page {
+      min-height: calc(100vh - 70px);
+      display: flex; align-items: center; justify-content: center; padding: 2rem;
+    }
+    .error-card {
+      max-width: 500px; width: 100%; text-align: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 3rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      animation: fadeInUp 0.5s ease;
+    }
+    .error-code {
+      font-family: 'Outfit', sans-serif;
+      font-size: 6rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}" id="navBrand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+</nav>
+
+<div class="main-wrapper">
+  <div class="error-page">
+    <div class="error-card" id="errorCard">
+      <div class="error-code" th:text="${errorCode ?: '500'}">500</div>
+      <h1 style="font-size:1.5rem;margin-bottom:0.75rem"
+          th:text="${errorTitle ?: 'Something went wrong'}">Error</h1>
+      <p style="color:var(--text-secondary);margin-bottom:0.5rem"
+         th:text="${errorMessage ?: 'An unexpected error occurred. Please try again.'}">Message</p>
+
+      <!-- Field errors if any -->
+      <div th:if="${fieldErrors != null}"
+           style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
+                  border-radius:10px;padding:1rem;margin:1rem 0;text-align:left">
+        <div th:each="entry : ${fieldErrors}"
+             style="font-size:0.8rem;color:#fca5a5;margin-bottom:0.25rem">
+          ⚠️ <strong th:text="${entry.key}">field</strong>: <span th:text="${entry.value}">error</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+        <a th:href="@{/}" class="btn btn-primary" id="errorHomeBtn">🏠 Go Home</a>
+        <a th:href="javascript:history.back()" class="btn btn-secondary" id="errorBackBtn">← Go Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

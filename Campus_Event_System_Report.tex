@@ -1,0 +1,787 @@
+\documentclass[12pt]{report}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{sectsty}
+\usepackage{float}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{enumerate}
+\usepackage{listings}
+\usepackage{ragged2e}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+
+% --- HYPERREF FIX ---
+% This removes the red boxes around your Table of Contents and links!
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black]{hyperref}
+
+\chapterfont{\centering}
+
+\definecolor{lightblue}{HTML}{ADD8E6}
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{
+  language=Java,
+  basicstyle=\footnotesize\ttfamily,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{white},
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{black},
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve}
+}
+
+\geometry{a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm}
+\usepackage{indentfirst}
+\linespread{1.5}
+
+\begin{document}
+
+% ═══════════════════════════════════════════════════════════
+% TITLE PAGE
+% ═══════════════════════════════════════════════════════════
+\begin{titlepage}
+\pagecolor{lightblue}
+\color{black}
+\begin{center}
+  \vspace*{0.3cm}
+  {\LARGE \textsc{\textbf{Smart Campus Event Management System}}}\\[0.3cm]
+  {\Large \textit{School of Computing}}\\[0.4cm]
+  {\Large \textbf{Bachelor of Technology\\in\\Computer Science \& Engineering}}\\[0.4cm]
+  {\Large \textbf{By}}\\[0.5cm]
+
+  % Simplified the red text to remove unnecessary tables
+  {\Large \color{red} \textbf{N Rahul (VTU25632)}}\\[0.7cm]
+
+  {\large \textit{10211CS224}}\\
+  {\large \textit{Full Stack Application Development\\Slot : E2-B18}}\\[0.5cm]
+
+  \includegraphics[scale=0.5]{Logo.png}\\[0.5cm]
+
+  {\large \textbf{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}}\\
+  {\large \textbf{SCHOOL OF COMPUTING}}\\[0.3cm]
+  {\Large \textbf{VEL TECH RANGARAJAN Dr.SAGUNTHALA R\&D\\INSTITUTE OF SCIENCE AND TECHNOLOGY\\
+  (Deemed to be University Estd u/s 3 of UGC Act, 1956)}}\\
+  {\large \textbf{CHENNAI 600 062, TAMILNADU, INDIA}}\\[0.3cm]
+  {\large \textbf{April, 2026}}
+\end{center}
+\end{titlepage}
+\nopagecolor
+\color{black}
+
+% ═══════════════════════════════════════════════════════════
+% BONAFIDE CERTIFICATE
+% ═══════════════════════════════════════════════════════════
+\newpage
+\pagenumbering{roman}
+\begin{center}
+  {\Huge \textbf{BONAFIDE CERTIFICATE}}\\[0.5cm]
+\end{center}
+{\large It is certified that the work contained in the Full Stack Application Development
+report titled \textbf{``Smart Campus Event Management System''} by \textbf{N Rahul (VTU25632)}
+has been carried out in Winter semester of Academic year 2025--2026 (WS2526).}
+
+\vspace{2cm}
+\begin{flushright}
+  \textbf{Signature of Faculty}\\
+  Dr. X. Arogya Presskila\\
+  Assistant Professor (Senior Grade)\\
+  Computer Science \& Engineering\\
+  School of Computing\\
+  Vel Tech Rangarajan Dr.Sagunthala R\&D\\
+  Institute of Science and Technology\\
+  April, 2026
+\end{flushright}
+
+\vspace{1.5cm}
+\begin{flushright}
+  \textbf{Signature of Head of the Department}\\
+  Dr. M. Kavitha\\
+  Professor \& Head\\
+  Computer Science \& Engineering\\
+  School of Computing\\
+  Vel Tech Rangarajan Dr.Sagunthala R\&D\\
+  Institute of Science and Technology\\
+  April, 2026
+\end{flushright}
+
+% ═══════════════════════════════════════════════════════════
+% DECLARATION
+% ═══════════════════════════════════════════════════════════
+\newpage
+\begin{center}
+  {\Huge \textbf{DECLARATION}}
+\end{center}
+{\large I declare that this written submission represents my ideas in my own words and
+where others' ideas or words have been included, I have adequately cited and
+referenced the original sources. I also declare that I have adhered to all principles
+of academic honesty and integrity and have not misrepresented or fabricated or
+falsified any idea/data/fact/source in my submission. I understand that any violation
+of the above will be cause for disciplinary action by the Institute and can also evoke
+penal action from the sources which have thus not been properly cited or from whom
+proper permission has not been taken when needed.}
+
+\vspace{2cm}
+\begin{flushright}
+  {\large (N Rahul)}\\
+  {\large Date: 04/05/2026}
+\end{flushright}
+
+% ═══════════════════════════════════════════════════════════
+% ABSTRACT
+% ═══════════════════════════════════════════════════════════
+\newpage
+\begin{center}
+  \vspace{1cm}
+  {\Huge \textbf{ABSTRACT}}\\[0.5cm]
+\end{center}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+
+{\large The \textbf{Smart Campus Event Management System} is a full-stack web application
+designed to simplify and automate the management of campus events in educational
+institutions. Traditional event management methods involve manual processes leading
+to inefficiencies, delays, and poor coordination. This project addresses these
+challenges by providing a centralized digital platform for efficient event creation,
+management, and participation.
+
+The system incorporates secure \textbf{role-based authentication} using Spring Security,
+allowing administrators to create and manage events while students can browse
+available events and register online. The application is built using \textbf{Spring Boot 3.2.4}
+for the backend, \textbf{Thymeleaf} for dynamic frontend rendering, and an \textbf{H2 in-memory
+database} for data storage. It follows the \textbf{Model-View-Controller (MVC)} architectural
+pattern and exposes \textbf{RESTful API endpoints} for potential mobile integrations.
+
+Key features include real-time event availability tracking, OTP-based email
+verification for student registration, seat capacity management, event categorization
+by type and department, and a comprehensive admin dashboard with analytics.
+The system demonstrates effective use of modern Java web technologies to build
+a scalable, secure, and user-friendly campus event management solution.}
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Spring Boot, MVC Architecture, Campus Events, Role-Based
+Authentication, Spring Security, Thymeleaf, H2 Database, Spring Data JPA, OTP
+Verification, RESTful API
+
+% ═══════════════════════════════════════════════════════════
+% LIST OF FIGURES
+% ═══════════════════════════════════════════════════════════
+\newpage
+\renewcommand*\listfigurename{LIST OF FIGURES}
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+
+% ═══════════════════════════════════════════════════════════
+% LIST OF TABLES
+% ═══════════════════════════════════════════════════════════
+\newpage
+\renewcommand{\listtablename}{LIST OF TABLES}
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\listoftables
+
+% ═══════════════════════════════════════════════════════════
+% LIST OF ACRONYMS
+% ═══════════════════════════════════════════════════════════
+\newpage
+\chapter*{LIST OF ACRONYMS AND ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{LIST OF ACRONYMS AND ABBREVIATIONS}
+
+\begin{tabular}{ll}
+  API   & Application Programming Interface \\
+  CI    & Continuous Integration \\
+  CRUD  & Create, Read, Update, Delete \\
+  CSS   & Cascading Style Sheets \\
+  DTO   & Data Transfer Object \\
+  H2    & Hypersonic 2 (In-Memory Database) \\
+  HTML  & HyperText Markup Language \\
+  HTTP  & HyperText Transfer Protocol \\
+  IDE   & Integrated Development Environment \\
+  JPA   & Java Persistence API \\
+  JS    & JavaScript \\
+  MVC   & Model-View-Controller \\
+  ORM   & Object Relational Mapping \\
+  OTP   & One-Time Password \\
+  REST  & Representational State Transfer \\
+  SQL   & Structured Query Language \\
+  UI    & User Interface \\
+  URL   & Uniform Resource Locator \\
+\end{tabular}
+
+% ═══════════════════════════════════════════════════════════
+% TABLE OF CONTENTS
+% ═══════════════════════════════════════════════════════════
+\newpage
+\renewcommand*\contentsname{TABLE OF CONTENTS}
+\tableofcontents
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 1: INTRODUCTION
+% ═══════════════════════════════════════════════════════════
+\chapter{INTRODUCTION}
+\pagenumbering{arabic}
+
+\section{Introduction}
+The rapid growth of digital education has significantly increased the demand for
+structured, automated event management systems in academic institutions. Traditional
+campus event management relies on manual processes — physical notice boards,
+in-person registrations, and paper-based tracking — which are inefficient, error-prone,
+and lack real-time coordination.
+
+To overcome these challenges, this project proposes a \textbf{Smart Campus Event
+Management System (SCEMS)}, a full-stack web application that provides a
+centralized digital platform for campus event discovery, registration, and administration.
+The system supports two distinct user roles: \textbf{students} who can browse events,
+register online, and receive OTP-based email verification; and \textbf{administrators} who
+can create, update, and delete events and monitor registrations through a dedicated
+analytics dashboard.
+
+The application is built on \textbf{Spring Boot 3.2.4} following the \textbf{MVC architecture},
+secured by \textbf{Spring Security}, with \textbf{Thymeleaf} rendering dynamic HTML views and
+an \textbf{H2 in-memory database} for data persistence during development.
+
+\section{Aim of the Project}
+The main aim of this project is to design and develop a user-friendly and secure
+Smart Campus Event Management System that:
+
+\begin{itemize}
+  \item Provides secure role-based authentication distinguishing students and administrators
+  \item Enables administrators to create, update, and delete campus events with seat limits
+  \item Allows students to browse, search, and filter events by department, type, and date
+  \item Implements OTP-based email verification for student event registration
+  \item Delivers real-time seat availability tracking and registration management
+  \item Exposes RESTful API endpoints for potential mobile or third-party integrations
+  \item Provides administrators with an analytics dashboard for event and registration insights
+\end{itemize}
+
+\section{Scope of the Project}
+The scope of the Smart Campus Event Management System includes:
+
+\begin{itemize}
+  \item A web-based platform supporting secure role-based access for students and administrators
+  \item Event creation and management supporting 8+ event types: Seminar, Webinar, Workshop,
+        Lecture, Conference, Cultural, Hackathon, and more
+  \item Advanced event search and filtering by title, department, event type, and date range
+  \item Student registration with OTP email verification via the \texttt{/register} endpoint
+  \item Admin dashboard with analytics: total events, upcoming events, total registrations,
+        event categories, events by type, and top events by registration count
+  \item RESTful API layer via \texttt{EventApiController} for asynchronous frontend operations
+\end{itemize}
+
+The current system operates with an H2 in-memory database suitable for development and
+testing, with a strong foundation for future cloud deployment and production database migration.
+
+\section{Framework}
+The project is developed using the \textbf{Spring Framework} with the following key components:
+
+\begin{itemize}
+  \item \textbf{Spring Boot 3.2.4} --- Provides rapid application setup with embedded Tomcat server
+  \item \textbf{Spring Web MVC} --- Implements the Model-View-Controller pattern
+  \item \textbf{Spring Security} --- Role-based authentication; \texttt{/admin/**} endpoints are secured
+  \item \textbf{Spring Data JPA / Hibernate} --- ORM-based database interaction with automatic schema generation
+  \item \textbf{Thymeleaf} --- Server-side templating engine with Spring Security extras for conditional UI rendering
+  \item \textbf{Apache Maven} --- Dependency management and build automation
+  \item \textbf{H2 Database} --- Lightweight in-memory relational database for development
+  \item \textbf{Lombok} --- Reduces boilerplate in entity and service classes
+  \item \textbf{Java 17} --- Underlying programming language
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{system_architecture.png}
+  \caption{System Architecture of the Smart Campus Event Management System}
+  \label{fig:sysarch}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 2: SURVEY OF SIMILAR APPLICATIONS
+% ═══════════════════════════════════════════════════════════
+\chapter{SURVEY OF SIMILAR APPLICATIONS IN MARKET}
+
+The rapid advancement of web technologies has led to the development of various
+event management platforms. A study of existing systems helps in understanding
+their features, advantages, and limitations, which assists in designing an improved,
+campus-specific application.
+
+\section{Eventbrite}
+Eventbrite (\url{https://www.eventbrite.com}) is one of the most widely used event
+management platforms globally. It allows organizers to create events, manage
+registrations, and issue digital tickets.
+
+\textbf{Advantages:}
+\begin{itemize}
+  \item Easy-to-use interface for creating and promoting events
+  \item Supports paid and free events with ticket management
+  \item Integration with payment gateways
+\end{itemize}
+
+\textbf{Limitations:}
+\begin{itemize}
+  \item Charges service fees for paid events
+  \item Not tailored for academic or campus-specific workflows
+  \item Lacks role-based access for students vs. faculty administrators
+\end{itemize}
+
+\section{Cvent}
+Cvent (\url{https://www.cvent.com}) is an enterprise-level event management platform
+used by large organizations and academic institutions for conferences and large events.
+
+\textbf{Advantages:}
+\begin{itemize}
+  \item Comprehensive analytics and reporting
+  \item Attendee engagement tools and end-to-end event lifecycle management
+  \item Supports virtual and hybrid events
+\end{itemize}
+
+\textbf{Limitations:}
+\begin{itemize}
+  \item Enterprise pricing makes it inaccessible for student-level projects
+  \item Overly complex for simple campus event workflows
+  \item No institution-specific access control
+\end{itemize}
+
+\section{Whova and Accelevents}
+Whova (\url{https://whova.com}) and Accelevents (\url{https://accelevents.com})
+provide all-in-one solutions including registration, communication, and analytics
+with support for virtual events.
+
+\textbf{Limitations:}
+\begin{itemize}
+  \item Primarily designed for professional conferences, not academic environments
+  \item Lack department-wise event categorization and institution-specific access control
+  \item Paid subscription models unsuitable for campus use
+\end{itemize}
+
+\section{Comparison with Proposed System}
+The proposed Smart Campus Event Management System overcomes the limitations
+of existing platforms by providing:
+
+\begin{itemize}
+  \item \textbf{Campus-specific workflows} --- Department categorization, event types tailored for academic institutions
+  \item \textbf{Role-based access} --- Strict separation between student and administrator privileges
+  \item \textbf{OTP-based verification} --- Secure student registration with email OTP confirmation
+  \item \textbf{Zero cost} --- Free, open-source solution built with standard Java technologies
+  \item \textbf{RESTful API} --- Extensible architecture for future mobile integrations
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 3: FRAMEWORK DESCRIPTION
+% ═══════════════════════════════════════════════════════════
+\chapter{FRAMEWORK DESCRIPTION}
+
+\section{Frontend Implementation}
+
+\textbf{3.1.1 Environment Setup}
+
+The frontend is developed using \textbf{HTML5}, \textbf{CSS3}, and \textbf{JavaScript} with
+\textbf{Thymeleaf} as the server-side templating engine. Thymeleaf integrates seamlessly
+with Spring Boot, enabling dynamic data binding from backend controllers to HTML views.
+Thymeleaf Security extras are used to conditionally render UI elements based on the
+user's authentication status (e.g., displaying the Admin button only for authenticated
+administrators). The dark-themed, responsive UI is styled using custom CSS with a
+modern purple/indigo color scheme. Development is carried out using Eclipse IDE.
+
+\textbf{3.1.2 Structure of the Project}
+
+The frontend files are organized under \texttt{src/main/resources/}:
+
+\begin{itemize}
+  \item \texttt{templates/} --- Thymeleaf HTML templates: \texttt{home.html}, \texttt{events.html},
+        \texttt{event-detail.html}, \texttt{admin-dashboard.html}, \texttt{admin-login.html},
+        \texttt{otp-verify.html}, and others
+  \item \texttt{static/css/} --- Custom CSS stylesheets for dark theme, card layouts, and responsive grids
+  \item \texttt{static/js/} --- JavaScript for live filtering, OTP input handling, and dynamic UI
+  \item \texttt{static/images/} --- Event category icons and UI assets
+\end{itemize}
+
+\textbf{3.1.3 Execution Procedure}
+
+The frontend is served as part of the Spring Boot application. On startup, users
+access the system through a browser at \texttt{http://localhost:8080}. The home page
+displays trending events and platform statistics. Users navigate to the events page to
+browse and filter events, then click ``Register Now'' to initiate OTP-based verification.
+Admin users access the secured dashboard at \texttt{/admin/dashboard}.
+
+\section{Backend Implementation}
+
+\textbf{3.2.1 Environment Setup}
+
+The backend is developed in \textbf{Java 17} using \textbf{Spring Boot 3.2.4}. Key dependencies managed via Apache Maven include:
+
+\begin{itemize}
+  \item \textbf{spring-boot-starter-web} --- Spring MVC and embedded Tomcat
+  \item \textbf{spring-boot-starter-security} --- Authentication and authorization
+  \item \textbf{spring-boot-starter-data-jpa} --- JPA/Hibernate ORM
+  \item \textbf{spring-boot-starter-thymeleaf} + \textbf{thymeleaf-extras-springsecurity6} --- Templating
+  \item \textbf{spring-boot-starter-mail} --- OTP email sending
+  \item \textbf{lombok} --- Boilerplate reduction
+  \item \textbf{h2} --- In-memory database
+\end{itemize}
+
+\textbf{3.2.2 Structure of the Project}
+
+The backend follows a layered architecture under \texttt{src/main/java/com/campus/events/}:
+
+\begin{itemize}
+  \item \texttt{config/} --- \texttt{SecurityConfig.java}: configures Spring Security, role-based access rules
+  \item \texttt{controller/} --- \texttt{HomeController}, \texttt{AdminController},
+        \texttt{RegistrationController}, \texttt{EventApiController}
+  \item \texttt{model/} --- JPA Entities: \texttt{Event}, \texttt{EventType} (enum), \texttt{Registration}
+  \item \texttt{repository/} --- \texttt{EventRepository}, \texttt{RegistrationRepository} (extend \texttt{JpaRepository})
+  \item \texttt{service/} --- Business logic: \texttt{EventService}, \texttt{RegistrationService},
+        \texttt{OtpService}, \texttt{EmailService}
+  \item \texttt{dto/} --- Data Transfer Objects for API responses
+  \item \texttt{exception/} --- Custom exception handlers (\texttt{@ControllerAdvice})
+\end{itemize}
+
+\textbf{3.2.3 Execution Procedure}
+
+The application is started by running the Spring Boot main class or using Maven:
+\texttt{mvn spring-boot:run}. The embedded Tomcat server initializes, Hibernate creates
+the H2 schema, and the application is accessible at \texttt{http://localhost:8080}. All
+incoming HTTP requests flow through controllers $\to$ services $\to$ repositories $\to$
+H2 database, with Thymeleaf views rendered as responses.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{system_flow.png}
+  \caption{System Flow Diagram of the Smart Campus Event Management System}
+  \label{fig:sysflow}
+\end{figure}
+
+\section{Database Implementation}
+
+\textbf{3.3.1 Database Configuration}
+
+The project uses the \textbf{H2 in-memory database}, configured in \texttt{application.properties}:
+
+\begin{lstlisting}[caption=H2 Database Configuration]
+spring.datasource.url=jdbc:h2:mem:campusdb
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
+\end{lstlisting}
+
+The H2 console (accessible at \texttt{/h2-console}) allows developers to inspect
+database tables during runtime. Hibernate's \texttt{create-drop} strategy automatically
+generates and drops tables on application startup and shutdown.
+
+\textbf{3.3.2 Schema Structure}
+
+The database schema is designed around three primary entities:
+
+\begin{itemize}
+  \item \textbf{Event} --- \texttt{eventId} (PK), \texttt{name}, \texttt{description}, \texttt{date},
+        \texttt{startTime}, \texttt{endTime}, \texttt{location}, \texttt{department},
+        \texttt{eventType} (enum), \texttt{maxCapacity}, \texttt{organizer}
+  \item \textbf{Registration} --- \texttt{registrationId} (PK), \texttt{studentName},
+        \texttt{studentEmail}, \texttt{eventId} (FK), \texttt{registrationDate}, \texttt{otpVerified}
+  \item \textbf{EventType} --- Enum: \texttt{SEMINAR}, \texttt{WEBINAR}, \texttt{WORKSHOP},
+        \texttt{LECTURE}, \texttt{CONFERENCE}, \texttt{CULTURAL}, \texttt{HACKATHON}, and more
+\end{itemize}
+
+Relationships: \textit{One Event} $\to$ \textit{Many Registrations} (one-to-many with FK on Registration).
+
+\textbf{3.3.3 Tables Created}
+
+\begin{itemize}
+  \item \textbf{EVENT} --- Stores all campus event details created by administrators
+  \item \textbf{REGISTRATION} --- Stores student registration records linked to events
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 4: METHODOLOGIES
+% ═══════════════════════════════════════════════════════════
+\chapter{METHODOLOGIES}
+
+\section{Project Architecture}
+The application follows the \textbf{Model-View-Controller (MVC) architecture} which
+separates the application into three layers: the \textbf{Model} (JPA entities and data),
+the \textbf{View} (Thymeleaf HTML templates), and the \textbf{Controller} (Spring MVC
+controllers handling HTTP requests). This separation ensures maintainability,
+scalability, and clean code organization.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{mvc_architecture.png}
+  \caption{MVC Architecture of the Smart Campus Event Management System}
+  \label{fig:mvc}
+\end{figure}
+
+\section{Data Flow Diagram}
+The Data Flow Diagram (DFD) at Level 0 represents how data moves through
+the system between users and the four primary sub-processes: User Management,
+Event Management, Registration, and Authentication.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{data_flow.png}
+  \caption{Data Flow Diagram (DFD Level 0) of the Campus Event Management System}
+  \label{fig:dfd}
+\end{figure}
+
+\section{Module 1: User Management}
+The User Management module handles authentication and authorization using
+\textbf{Spring Security}. The \texttt{SecurityConfig} class defines access rules:
+
+\begin{itemize}
+  \item \texttt{/admin/**} endpoints require the \texttt{ADMIN} role and redirect unauthenticated users to \texttt{/admin/login}
+  \item Public endpoints (\texttt{/}, \texttt{/events}, \texttt{/events/**}, \texttt{/api/**}) are accessible to all users
+  \item Passwords are encoded using \texttt{BCryptPasswordEncoder}
+\end{itemize}
+
+The admin credentials (default: \texttt{admin / admin123}) are stored securely in
+the security configuration and verified during login. Student users register via OTP
+email verification without requiring persistent user accounts.
+
+\section{Module 2: Event Management (Core Processing)}
+The Event Management module is the core of the system. The \texttt{AdminController}
+provides secured endpoints for administrators to:
+
+\begin{itemize}
+  \item \textbf{Create events} --- \texttt{POST /admin/events/create}: Accepts event name, description, date, time, location, department, event type, and maximum capacity
+  \item \textbf{Update events} --- \texttt{POST /admin/events/edit/\{id\}}: Updates event details
+  \item \textbf{Delete events} --- \texttt{POST /admin/events/delete/\{id\}}: Removes an event
+  \item \textbf{View dashboard} --- \texttt{GET /admin/dashboard}: Analytics including total events (10), upcoming events (10), total registrations (16), and event categories (8)
+\end{itemize}
+
+The \texttt{HomeController} powers the student-facing home page, displaying trending
+events and platform statistics, while the \texttt{EventApiController} provides REST
+endpoints for live filtering and asynchronous data loading.
+
+\section{Module 3: Registration and Database Management}
+This module handles student event registration with OTP verification:
+
+\begin{itemize}
+  \item Student clicks \textbf{``Register Now''} on an event detail page
+  \item \texttt{RegistrationController} validates seat availability (checks \texttt{maxCapacity} vs. current registration count)
+  \item The \texttt{OtpService} generates a 6-digit OTP and \texttt{EmailService} sends it to the student's email
+  \item Student enters the OTP on the verification page; \texttt{RegistrationController} validates it
+  \item On success, a \texttt{Registration} entity is saved to the H2 database with \texttt{otpVerified=true}
+  \item A confirmation page is displayed to the student
+\end{itemize}
+
+\textbf{Advantages of this Project}
+
+\begin{itemize}
+  \item[\textbf{a)}] \textbf{Efficient Event Management:} Administrators manage the full event lifecycle from a centralized, analytics-powered dashboard
+  \item[\textbf{b)}] \textbf{OTP-Based Security:} Email OTP verification ensures only legitimate students complete registration
+  \item[\textbf{c)}] \textbf{Real-Time Tracking:} Live seat availability and registration counts prevent overbooking
+  \item[\textbf{d)}] \textbf{RESTful API:} \texttt{EventApiController} enables future mobile app integration
+  \item[\textbf{e)}] \textbf{Role-Based Access:} Spring Security ensures strict separation of student and admin functionality
+\end{itemize}
+
+\textbf{Disadvantages}
+
+\begin{itemize}
+  \item H2 in-memory database resets on each restart; unsuitable for production without migration
+  \item Requires an active SMTP server for OTP email delivery
+  \item No payment gateway for paid events in the current version
+  \item Dependent on local server; no cloud deployment in the current iteration
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 5: RESULTS AND DISCUSSIONS
+% ═══════════════════════════════════════════════════════════
+\chapter{RESULTS AND DISCUSSIONS}
+
+The Smart Campus Event Management System was successfully developed and tested
+across all modules. The system provides a polished, dark-themed interface for both
+students and administrators, enabling smooth interaction with the platform. All core
+functionalities were implemented and verified: student event browsing and OTP-based
+registration, administrator event management, and real-time dashboard analytics.
+
+The application was tested with 10 live events across 8 event categories, 16 total
+registrations, and verified OTP email delivery. The results confirm that the system
+effectively reduces manual effort and provides an accessible, secure campus event
+management solution.
+
+\begin{table}[h!]
+  \begin{center}
+    \caption{Comparison of Existing Systems and Proposed System}
+    \label{tab:comparison}
+    \begin{tabular}{|l|c|c|c|c|}
+      \hline
+      \textbf{Feature} & \textbf{Eventbrite} & \textbf{Cvent} & \textbf{Whova} & \textbf{SCEMS (This Project)} \\
+      \hline
+      Role-Based Access   & No      & Partial & No      & \textbf{Yes} \\
+      Campus-Specific     & No      & No      & No      & \textbf{Yes} \\
+      OTP Verification    & No      & No      & No      & \textbf{Yes} \\
+      REST API            & Partial & Yes     & No      & \textbf{Yes} \\
+      Admin Dashboard     & Basic   & Yes     & Yes     & \textbf{Yes} \\
+      Event Filtering     & Yes     & Yes     & Yes     & \textbf{Yes} \\
+      Cost                & Paid    & Enterprise & Paid & \textbf{Free} \\
+      \hline
+    \end{tabular}
+  \end{center}
+\end{table}
+
+\section*{Output Screens}
+
+The following figures present the actual output screens of the Smart Campus Event
+Management System as captured during testing.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screen_home.png}
+  \caption{Home Page --- Trending Events, Platform Statistics, and Navigation}
+  \label{fig:screen_home}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screen_events.png}
+  \caption{Events Listing Page --- Search, Filter by Department, Type, and Date}
+  \label{fig:screen_events}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screen_event_detail.png}
+  \caption{Event Detail Page --- Cloud Computing \& DevOps Webinar with Registration Panel}
+  \label{fig:screen_detail}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\textwidth]{screen_otp.png}
+  \caption{OTP Verification Page --- 6-Digit Email OTP for Secure Registration}
+  \label{fig:screen_otp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{screen_admin_login.png}
+  \caption{Admin Portal Login --- Secure Authentication for Administrators}
+  \label{fig:screen_adminlogin}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screen_admin_dashboard.png}
+  \caption{Admin Dashboard --- Analytics, Events by Type, and Top Events by Registrations}
+  \label{fig:screen_admindash}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════
+% CHAPTER 6: CONCLUSION AND FUTURE ENHANCEMENTS
+% ═══════════════════════════════════════════════════════════
+\chapter{CONCLUSION AND FUTURE ENHANCEMENTS}
+
+\section{Conclusion}
+The Smart Campus Event Management System was successfully designed, developed,
+and tested as a comprehensive full-stack web application. The project demonstrates
+the effective use of modern Java technologies --- \textbf{Spring Boot 3.2.4},
+\textbf{Spring Security}, \textbf{Spring Data JPA}, \textbf{Thymeleaf}, and \textbf{H2 Database}
+--- to build a scalable, secure, and user-friendly campus event management solution.
+
+The system fulfills all core objectives: role-based authentication for students and
+administrators, OTP-based email verification for secure registration, real-time seat
+tracking and availability, administrator event management, and a comprehensive
+analytics dashboard. Tested with 10 events, 8 event categories, and 16 registrations,
+the system demonstrates reliable performance and smooth data flow across all layers.
+
+The MVC architecture ensures clean separation of concerns, and the layered
+backend design maintains modularity. The RESTful API layer provides a strong
+foundation for future mobile application integration. Overall, the project successfully
+replaces manual campus event management with an efficient, transparent, and
+accessible digital solution.
+
+\section{Future Enhancements}
+The following enhancements are planned for future iterations:
+
+\begin{itemize}
+  \item \textbf{Cloud Deployment} --- Migrate from H2 to MySQL/PostgreSQL and deploy on AWS, Azure, or Heroku
+  \item \textbf{Payment Integration} --- Integrate Razorpay or Stripe for paid event ticketing
+  \item \textbf{QR Code Tickets} --- Generate QR code e-tickets for registered students for physical check-in
+  \item \textbf{Email Notifications} --- Automated event reminders and cancellation alerts using Spring Mail
+  \item \textbf{Mobile Application} --- Android/iOS app consuming the existing \texttt{EventApiController} REST endpoints
+  \item \textbf{Advanced Analytics} --- Dashboards with registration trends, attendance heatmaps, and department-wise reports
+  \item \textbf{Virtual/Hybrid Events} --- Support Zoom/Teams links and hybrid attendance tracking
+  \item \textbf{Student Profiles} --- Persistent student accounts with registration history and preferences
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+% REFERENCES
+% ═══════════════════════════════════════════════════════════
+\addcontentsline{toc}{chapter}{References}
+\renewcommand\bibname{References}
+
+\begin{thebibliography}{15}
+
+\bibitem{springboot}
+Spring Boot 3.2.4 Reference Documentation, Pivotal Software, 2024.\\
+Available at: \url{https://docs.spring.io/spring-boot/docs/3.2.4/reference/html/}
+
+\bibitem{springsecurity}
+Spring Security Reference Documentation, Spring Framework.\\
+Available at: \url{https://docs.spring.io/spring-security/reference/}
+
+\bibitem{springjpa}
+Spring Data JPA Reference Documentation, Spring Framework.\\
+Available at: \url{https://docs.spring.io/spring-data/jpa/docs/current/reference/html/}
+
+\bibitem{thymeleaf}
+Thymeleaf --- Using Thymeleaf (Tutorial), Thymeleaf Documentation.\\
+Available at: \url{https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html}
+
+\bibitem{h2db}
+H2 Database Engine Documentation.\\
+Available at: \url{https://www.h2database.com/html/main.html}
+
+\bibitem{lombok}
+Project Lombok Documentation.\\
+Available at: \url{https://projectlombok.org/}
+
+\bibitem{maven}
+Apache Maven Project Documentation.\\
+Available at: \url{https://maven.apache.org/guides/}
+
+\bibitem{eventbrite}
+Eventbrite --- Online Event Management Platform.\\
+Available at: \url{https://www.eventbrite.com}
+
+\bibitem{cvent}
+Cvent --- Enterprise Event Management Software.\\
+Available at: \url{https://www.cvent.com}
+
+\bibitem{whova}
+Whova --- Event Management \& Attendee Engagement Platform.\\
+Available at: \url{https://whova.com}
+
+\bibitem{accelevents}
+Accelevents --- All-in-One Virtual \& Hybrid Event Platform.\\
+Available at: \url{https://accelevents.com}
+
+\bibitem{java17}
+Oracle Java 17 Documentation.\\
+Available at: \url{https://docs.oracle.com/en/java/javase/17/}
+
+\bibitem{w3html}
+W3Schools HTML5 Tutorial.\\
+Available at: \url{https://www.w3schools.com/html/}
+
+\bibitem{w3css}
+W3Schools CSS3 Tutorial.\\
+Available at: \url{https://www.w3schools.com/css/}
+
+\bibitem{geeksforgeeks}
+GeeksforGeeks Spring Boot Guide.\\
+Available at: \url{https://www.geeksforgeeks.org/spring-boot/}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register for Event — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+</head>
+<body>
+
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}" id="navBrand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+  <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <ul class="navbar-nav" id="navMenu">
+    <li class="nav-item"><a class="nav-link" th:href="@{/}" id="navHome">🏠 Home</a></li>
+    <li class="nav-item"><a class="nav-link active" th:href="@{/events}" id="navEvents">📅 Events</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/my-events}" id="navMyEvents">📋 My Events</a></li>
+    <li class="nav-item"><a class="nav-link btn-nav" th:href="@{/admin/login}" id="navAdmin">🔐 Admin</a></li>
+  </ul>
+</nav>
+
+<div class="main-wrapper">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>📝 Event Registration</h1>
+      <p>Fill in your details to register for this event</p>
+    </div>
+  </div>
+
+  <div class="container section-sm" style="max-width:680px">
+
+    <!-- Error flash -->
+    <div th:if="${errorMessage}" class="alert alert-error" data-auto-dismiss="6000">
+      <span>⚠️</span> <strong th:text="${errorMessage}"></strong>
+    </div>
+
+    <div class="card" style="padding:2rem" id="registrationForm">
+      <h2 style="font-size:1.1rem;margin-bottom:0.5rem">Student Registration</h2>
+      <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:1.75rem">
+        All fields marked with <span style="color:var(--accent-red)">*</span> are required.
+      </p>
+
+      <form th:action="@{/register}" method="post" th:object="${registrationDTO}"
+            id="studentRegForm" novalidate>
+        <input type="hidden" th:field="*{eventId}" id="eventIdField"/>
+
+        <div class="form-grid">
+          <!-- Student Name -->
+          <div class="form-group" th:classappend="${#fields.hasErrors('studentName')} ? 'field-error' : ''">
+            <label class="form-label" for="studentName">
+              Full Name <span class="required">*</span>
+            </label>
+            <input type="text" id="studentName" name="studentName" class="form-control"
+                   th:field="*{studentName}"
+                   placeholder="e.g. Arjun Mehta"
+                   autocomplete="name"/>
+            <div class="form-error" th:if="${#fields.hasErrors('studentName')}">
+              ⚠️ <span th:errors="*{studentName}">Error</span>
+            </div>
+          </div>
+
+          <!-- Student ID -->
+          <div class="form-group" th:classappend="${#fields.hasErrors('studentId')} ? 'field-error' : ''">
+            <label class="form-label" for="studentId">
+              Student ID <span class="required">*</span>
+            </label>
+            <input type="text" id="studentId" name="studentId" class="form-control"
+                   th:field="*{studentId}"
+                   placeholder="e.g. CS2023001"/>
+            <div class="form-error" th:if="${#fields.hasErrors('studentId')}">
+              ⚠️ <span th:errors="*{studentId}">Error</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group" th:classappend="${#fields.hasErrors('studentEmail')} ? 'field-error' : ''">
+          <label class="form-label" for="studentEmail">
+            Email Address <span class="required">*</span>
+          </label>
+          <input type="email" id="studentEmail" name="studentEmail" class="form-control"
+                 th:field="*{studentEmail}"
+                 placeholder="your.email@college.edu"
+                 autocomplete="email"/>
+          <div class="form-error" th:if="${#fields.hasErrors('studentEmail')}">
+            ⚠️ <span th:errors="*{studentEmail}">Error</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <!-- Phone -->
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" class="form-control"
+                   th:field="*{phone}"
+                   placeholder="e.g. 9876543210"
+                   autocomplete="tel"/>
+          </div>
+
+          <!-- Year of Study -->
+          <div class="form-group">
+            <label class="form-label" for="yearOfStudy">Year of Study</label>
+            <select id="yearOfStudy" name="yearOfStudy" class="form-control"
+                    th:field="*{yearOfStudy}">
+              <option value="">Select Year</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+              <option value="PG 1st Year">PG 1st Year</option>
+              <option value="PG 2nd Year">PG 2nd Year</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Department -->
+        <div class="form-group">
+          <label class="form-label" for="studentDepartment">Your Department</label>
+          <input type="text" id="studentDepartment" name="studentDepartment" class="form-control"
+                 th:field="*{studentDepartment}"
+                 placeholder="e.g. Computer Science"/>
+        </div>
+
+        <hr class="divider"/>
+
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary btn-lg" id="submitRegBtn"
+                  style="flex:1;justify-content:center">
+            🎉 Confirm Registration
+          </button>
+          <a th:href="@{/events/{id}(id=${eventId})}"
+             class="btn btn-secondary btn-lg" id="cancelRegBtn"
+             style="flex:1;justify-content:center">
+            ← Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 <strong>CampusEvents</strong></p>
+  </div>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

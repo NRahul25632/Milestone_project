@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify OTP — CampusEvents</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"/>
+  <style>
+    .otp-container {
+      max-width: 450px;
+      margin: 4rem auto;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .otp-inputs {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin: 2rem 0;
+    }
+    .otp-inputs input {
+      width: 50px;
+      height: 60px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: all 0.3s;
+    }
+    .otp-inputs input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+      outline: none;
+    }
+    .resend-btn {
+      background: none;
+      border: none;
+      color: var(--accent-primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="mainNavbar">
+  <a class="navbar-brand" th:href="@{/}">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">Campus<span class="brand-accent">Events</span></span>
+  </a>
+</nav>
+
+<div class="main-wrapper">
+  
+  <div class="otp-container">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">✉️</div>
+    <h1 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">Verify Your Email</h1>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+      We've sent a 6-digit one-time password (OTP) to <br>
+      <strong th:text="${email}" style="color: var(--text-primary);">your email</strong>
+    </p>
+
+    <!-- Display error or success messages -->
+    <div th:if="${errorMessage}" class="alert alert-danger" style="margin-top:1rem;" th:text="${errorMessage}"></div>
+    <div th:if="${successMessage}" class="alert alert-success" style="margin-top:1rem;" th:text="${successMessage}"></div>
+
+    <form th:action="@{/register/verify}" method="post" id="otpForm">
+      <div class="otp-inputs" id="otpInputs">
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required autofocus>
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+        <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+      </div>
+      <input type="hidden" name="otp" id="hiddenOtp">
+      <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.75rem;">Verify & Register</button>
+    </form>
+
+    <div style="margin-top: 1.5rem;">
+      <p style="color: var(--text-muted); font-size: 0.85rem;">
+        Didn't receive the code? 
+        <form th:action="@{/register/resend-otp}" method="post" style="display:inline;">
+          <button type="submit" class="resend-btn">Resend OTP</button>
+        </form>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Show an alert popup simulating an email check (for Demo purposes only)
+    setTimeout(() => {
+        alert("DEMO MODE: Please check your IDE Console for the 6-digit OTP!");
+    }, 500);
+
+    const inputs = document.querySelectorAll('#otpInputs input');
+    const form = document.getElementById('otpForm');
+    const hiddenOtp = document.getElementById('hiddenOtp');
+
+    inputs.forEach((input, index) => {
+      // Auto focus next input
+      input.addEventListener('input', (e) => {
+        if (e.target.value.length === 1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      // Handle backspace
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
+      
+      // Allow pasting 6 digits at once
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const pastedData = e.clipboardData.getData('text').slice(0, 6).replace(/[^0-9]/g, '');
+        for (let i = 0; i < pastedData.length; i++) {
+          if (inputs[i]) {
+            inputs[i].value = pastedData[i];
+            if (i < inputs.length - 1) inputs[i + 1].focus();
+          }
+        }
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      let otp = '';
+      inputs.forEach(input => otp += input.value);
+      if (otp.length !== 6) {
+        e.preventDefault();
+        alert('Please enter all 6 digits.');
+      } else {
+        hiddenOtp.value = otp;
+      }
+    });
+  });
+</script>
+</body>
+</html>
